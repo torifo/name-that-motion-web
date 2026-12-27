@@ -27,9 +27,9 @@ const ver = [...['motions.js', 'app.js', 'style.css'].map(f => fs.readFileSync(n
 // 種類ごとのページ。「トランジション 種類」「カメラワーク 種類」のように探す人の入口
 const KINDS = {
   '出す・消す': ['appear', '文字や絵の出し方・消し方', '文字・ロゴ・部品を、画面に出したり消したりする動きです。'],
-  '場面をつなぐ': ['transition', '場面の切り替え（トランジション）', '前の場面から次の場面へ移る動きです。図の A が前の場面、B が次の場面です。'],
+  '場面をつなぐ': ['transition', '場面の切り替え（トランジション）', '前の場面から次の場面へ移る動きです。'],
   '姿が変わる': ['transform', '形や大きさの変化', '1つの物が、形・大きさ・中身を変える動きです。'],
-  '奥行きとカメラ': ['camera', 'カメラワークと奥行き', 'カメラの動かし方と、奥行きの見せ方です。図は、同じ街と同じ人を写しています。'],
+  '奥行きとカメラ': ['camera', 'カメラワークと奥行き', 'カメラの動かし方と、奥行きの見せ方です。'],
   '速さのくせ': ['easing', 'イージングと速さの変化', '同じ距離を動くときの、速さの変わり方です。'],
   '順番とくり返し': ['sequence', '順番とくり返し', 'いくつかの動きの始め方と、くり返し方です。'],
   '生き物らしさ・誇張': ['character', '生き物らしさと誇張', '重さや勢いを伝えるための、アニメーションの工夫です。'],
@@ -81,31 +81,33 @@ ${cls === 'home' ? '' : `<datalist id="names">${TERMS.map(t => `<option value="$
 `);
 }
 
-const tile = t => `<a class="tile" href="/${t.slug}/" data-k="${t.slug}" data-p="${t.place}"><div class="st">${svg(t.slug)}</div><strong>${esc(t.ja)}</strong><span>${esc(t.look)}</span></a>`;
-const tabs = now => `<nav class="tabs" aria-label="動きの種類"><a href="/"${now ? '' : ' aria-current="page"'}>すべて</a><a href="/shorts/"${now === 'shorts' ? ' aria-current="page"' : ''}>ショート動画で使う</a>${GROUPS.map(([g]) => `<a href="/kind/${KINDS[g][0]}/"${now === g ? ' aria-current="page"' : ''}>${g}</a>`).join('')}</nav>`;
+// 一覧の 1 つは、動画の 1 コマ。流す動画は app.js が重ねる。サイトやアプリだけで見る動きは縦の動画が無く、横長を後ろに並べる
+const tall = t => t.slug in SHORT, first = list => [...list.filter(tall), ...list.filter(t => !tall(t))];
+const tile = t => { const [dir, w, h] = tall(t) ? ['short', 540, 960] : ['real', 960, 600]; return `<a class="tile${tall(t) ? '' : ' w'}" href="/${t.slug}/" data-k="${t.slug}" data-p="${t.place}"><div class="st"><img src="/${dir}/${t.slug}.webp?${ver}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></div><strong>${esc(t.ja)}</strong><span>${esc(t.look)}</span></a>`; };
+const tiles = list => first(list).map(tile).join('');
+const tabs = now => `<nav class="tabs" aria-label="動きの種類"><a href="/"${now ? '' : ' aria-current="page"'}>すべて</a><a href="/shorts/"${now === 'shorts' ? ' aria-current="page"' : ''}>使う場面から探す</a>${GROUPS.map(([g]) => `<a href="/kind/${KINDS[g][0]}/"${now === g ? ' aria-current="page"' : ''}>${g}</a>`).join('')}</nav>`;
 const pause = '<button class="b hold" type="button" id="hold" hidden></button>';
 
 /* 入口：探す窓と一覧。大きな見出しや映像は置かず、最初の画面に一覧の頭を入れる */
 page('/', {
   cls: 'home',
   title: `${cfg.name}｜動画・アニメーション・サイトの動きの名前がわかる図鑑 ${TERMS.length} 語`,
-  desc: `「この動きの名前は？」を動く図と実例の動画で引ける図鑑です。トランジション、カメラワーク、イージング、サイトの動きなど ${TERMS.length} 語を、似た動きとの違い・頼み方・作り方つきで解説します。`,
-  body: `<section class="ask"><h1>この動きの名前は？</h1><p>動画・アニメーション・サイトの動き ${TERMS.length} 語を、動く図と実例の動画で引けます。</p>
+  desc: `「この動きの名前は？」を動画の見本で引ける図鑑です。トランジション、カメラワーク、イージング、サイトの動きなど ${TERMS.length} 語を、似た動きとの違い・頼み方・作り方つきで解説します。`,
+  body: `<section class="ask"><h1>この動きの名前は？</h1><p>動画やアプリで見た「あの動き」の名前を、動画の見本から探せます。</p>
 <div class="q">${LENS}<input id="q" type="search" placeholder="名前や見た目で探す" aria-label="名前や見た目で探す" autocomplete="off"></div>
 <div class="ex" role="group" aria-label="探し方の例">${['ふわっと出る', '線が描かれる', '画面が切り替わる', '奥行き', 'ぶるぶる'].map(s => `<button type="button">${s}</button>`).join('')}</div></section>
-<a class="door" href="/shorts/">${['short-trip', 'short-rank', 'short-talk'].map(k => `<img src="/short/${k}.jpg?${ver}" alt="" width="540" height="960">`).join('')}<span><b>ショート動画を作る人へ</b><i>完成した3本で、どこにどの動きを使ったかが分かります</i></span></a>
 ${tabs()}
-<div class="bar"><b id="count" aria-live="polite">${TERMS.length} 語</b><span class="tip">図に矢印を乗せると動きます</span><div class="seg" id="place" role="group" aria-label="どこで見る動きか"><button class="b" type="button" data-p="" aria-pressed="true">すべて</button><button class="b" type="button" data-p="動" aria-pressed="false">動画</button><button class="b" type="button" data-p="画" aria-pressed="false">サイト・アプリ</button></div>${pause}</div>
+<div class="bar"><b id="count" aria-live="polite">${TERMS.length} 語</b><span class="tip">動画に矢印を乗せると流れます</span><div class="seg" id="place" role="group" aria-label="どこで見る動きか"><button class="b" type="button" data-p="" aria-pressed="true">すべて</button><button class="b" type="button" data-p="動" aria-pressed="false">動画</button><button class="b" type="button" data-p="画" aria-pressed="false">サイト・アプリ</button></div>${pause}</div>
 <p id="none" hidden>近い動きが見つかりません。「文字」「カメラ」「揺れる」のように、短い言葉で試してください。</p>
 <div class="wall" id="hits" hidden></div>
-<div id="all">${GROUPS.map(([g]) => `<section class="grp"><h2><a href="/kind/${KINDS[g][0]}/">${g}</a></h2><div class="wall">${TERMS.filter(t => t.group === g).map(tile).join('')}</div></section>`).join('\n')}</div>
-<script type="application/json" id="words">${JSON.stringify(TERMS.map(t => [t.slug, [t.ja, t.en, t.aka].join('｜'), [t.look, SAY[t.slug] || '', t.group, KINDS[t.group][1], PLACE[t.place]].join(' '), t.mean])).replace(/</g, '\\u003c')}</script>`,
+<div id="all">${GROUPS.map(([g]) => `<section class="grp"><h2><a href="/kind/${KINDS[g][0]}/">${g}</a></h2><div class="wall">${tiles(TERMS.filter(t => t.group === g))}</div></section>`).join('\n')}</div>
+<script type="application/json" id="words">${JSON.stringify(GROUPS.flatMap(([g]) => first(TERMS.filter(t => t.group === g))).map(t => [t.slug, [t.ja, t.en, t.aka].join('｜'), [t.look, SAY[t.slug] || '', t.group, KINDS[t.group][1], PLACE[t.place]].join(' '), t.mean])).replace(/</g, '\\u003c')}</script>`,
 });
 
 /* 種類ごとのページ */
 for (const [g] of GROUPS) { const [id, name, lead] = KINDS[g], list = TERMS.filter(t => t.group === g);
-  page(`/kind/${id}/`, { title: `${name}の種類 ${list.length} 個の名前一覧｜${cfg.name}`, desc: `${lead}${list.slice(0, 6).map(t => t.ja).join('、')}など ${list.length} 個を、動く図で見比べられます。`, cls: 'kind',
-    body: `<section class="ask"><h1>${name}</h1><p>${lead}</p></section>\n${tabs(g)}\n<div class="bar"><b>${list.length} 語</b><span class="tip">図に矢印を乗せると動きます</span>${pause}</div>\n<div class="wall">${list.map(tile).join('')}</div>` }); }
+  page(`/kind/${id}/`, { title: `${name}の種類 ${list.length} 個の名前一覧｜${cfg.name}`, desc: `${lead}${list.slice(0, 6).map(t => t.ja).join('、')}など ${list.length} 個を、動画の見本で見比べられます。`, cls: 'kind',
+    body: `<section class="ask"><h1>${name}</h1><p>${lead}</p></section>\n${tabs(g)}\n<div class="bar"><b>${list.length} 語</b><span class="tip">動画に矢印を乗せると流れます</span>${pause}</div>\n<div class="wall">${tiles(list)}</div>` }); }
 
 /* 五十音さくいん。別の呼び名からも引ける */
 const kata = s => (KANA[s] || s).replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
@@ -118,63 +120,64 @@ ${row(([r, s]) => `<section class="ix" id="${r}"><h2>${r}</h2><ul>${words.filter
 
 /* 動画の見本。mark は、動きが起きる所（%） */
 const speeds = '<div class="seg speed" role="group" aria-label="動画の速さ"><button class="b" type="button" data-s="1">等速</button><button class="b" type="button" data-s=".5">1/2</button><button class="b" type="button" data-s=".25">1/4</button></div>';
-const video = (src, w, h, label, mark = '') => `<video src="/${src}.mp4?${ver}" poster="/${src}.jpg?${ver}" width="${w}" height="${h}" muted loop playsinline controls preload="none" aria-label="${esc(label)}"></video><div class="ctl" hidden><button class="b play" type="button"></button><div class="sb">${mark}<input class="scrub" type="range" min="0" max="1000" value="0" aria-label="動画の進み具合"></div>${speeds}</div>`;
+const video = (src, w, h, label, mark = '') => `<video src="/${src}.mp4?${ver}" poster="/${src}.webp?${ver}" width="${w}" height="${h}" muted loop playsinline controls preload="none" aria-label="${esc(label)}"></video><div class="ctl" hidden><button class="b play" type="button"></button><div class="sb">${mark}<input class="scrub" type="range" min="0" max="1000" value="0" aria-label="動画の進み具合"></div>${speeds}</div>`;
 const pct = x => Math.round(x * 1000) / 10;
 const markOf = ([d, a, b]) => b - a > d * .85 ? '' : `<i class="mk" data-a="${a}" data-b="${b}" style="left:${pct(a / d)}%;width:${pct((b - a) / d)}%">ここ</i>`;
-const mini = t => `<a class="vt" href="/${t.slug}/#short"><video src="/short/${t.slug}.mp4?${ver}" poster="/short/${t.slug}.jpg?${ver}" width="540" height="960" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><strong>${esc(t.ja)}</strong><span>${esc(t.look)}</span></a>`;
 
-/* ショート動画で使う人の入口：完成した 3 本の種明かしと、使う所ごとの一覧 */
-page('/shorts/', { title: `ショート動画で使う動きと名前 ${Object.keys(SHORT).length} 語｜${cfg.name}`, desc: `リールやショートでよく見る動きの名前と使いどころを、完成した3本の種明かしと、縦の動画 ${Object.keys(SHORT).length} 本で見られます。長さの目安、合わせる音、スマホの編集アプリでの作り方つきです。`, cls: 'shorts',
-  body: `<section class="ask"><h1>ショート動画で使う動き</h1><p>見たことのある「あの動き」の名前と、動画のどこで使うかが分かります。</p></section>
+/* 使う場面から探す：動画のどこで使うかで分けた一覧と、完成した 3 本の種明かし */
+const DONE = ['short-trip', 'short-rank', 'short-talk'];
+page('/shorts/', { title: `使う場面から探せる動画の動きと名前 ${Object.keys(SHORT).length} 語｜${cfg.name}`, desc: `リールやショートでよく見る動きの名前を、出だし・場面のつなぎ・見せ場・終わり方など、動画のどこで使うかで探せます。長さの目安、合わせる音、スマホの編集アプリでの作り方と、完成した動画の種明かしつきです。`, cls: 'shorts',
+  body: `<section class="ask"><h1>使う場面から探す</h1><p>出だし、場面のつなぎ、見せ場、終わり方。動画のどこに使うかで選べます。</p></section>
 ${tabs('shorts')}
-${['short-trip', 'short-rank', 'short-talk'].map((k, i) => { const c = CLIP[k]; return `<section class="sec long" id="${k}"><h2>${i + 1}本目<br>${esc(c.t)}</h2><p>${esc(c.lead)}</p><div class="vs clip"><div class="player">${video('short/' + k, 540, 960, c.t)}</div><ol class="tl">${c.m.map(([a, b, s, why]) => `<li data-a="${a}" data-b="${b}"><button type="button"><time>${Math.floor(a)}秒</time><b>${esc(by[s].look)}</b></button><p>${esc(why)}。</p><a href="/${s}/#short">${esc(by[s].ja)}</a></li>`).join('')}</ol></div></section>`; }).join('\n')}
-${PLACES.map(([id, n, lead]) => `<section class="sec wide" id="${id}"><h2>${n}</h2><p>${lead}</p><div class="vwall">${TERMS.filter(t => SHORT[t.slug]?.[0] === id).map(mini).join('')}</div></section>`).join('\n')}
+<nav class="jump ex" aria-label="使う場面">${PLACES.map(([id, n]) => `<a href="#${id}">${n}</a>`).join('')}<a href="#${DONE[0]}">完成した動画で見る</a></nav>
+${PLACES.map(([id, n, lead]) => `<section class="sec wide" id="${id}"><h2>${n}</h2><p>${lead}</p><div class="wall">${tiles(TERMS.filter(t => SHORT[t.slug]?.[0] === id))}</div></section>`).join('\n')}
+${DONE.map((k, i) => { const c = CLIP[k]; return `<section class="sec long" id="${k}"><h2>完成した動画 ${i + 1}<br>${esc(c.t)}</h2><p>${esc(c.lead)}</p><div class="vs clip"><div class="player v9">${video('short/' + k, 540, 960, c.t)}</div><ol class="tl">${c.m.map(([a, b, s, why]) => `<li data-a="${a}" data-b="${b}"><button type="button"><time>${Math.floor(a)}秒</time><b>${esc(by[s].look)}</b></button><p>${esc(why)}。</p><a href="/${s}/">${esc(by[s].ja)}</a></li>`).join('')}</ol></div></section>`; }).join('\n')}
 <p class="src">長さと音は目安です。編集アプリのボタンの名前は、アプリや版によって違います。</p>` });
 
-/* 1 語のページ：その語の見本 1 つと一言が主役。似た動きとの見比べは、その下 */
+/* 1 語のページ：動画の見本と一言が主役。動きだけを抜き出した図と、似た動きとの見比べは、その下 */
 const ctl = more => `<div class="ctl" hidden><button class="b main play" type="button"></button><input class="scrub" type="range" min="0" max="1000" value="0" aria-label="進み具合">${more ? '<div class="seg speed" role="group" aria-label="速さ"><button class="b" type="button" data-s="1">等速</button><button class="b" type="button" data-s=".5">1/2</button><button class="b" type="button" data-s=".25">1/4</button></div>' : ''}<button class="b aid" type="button" aria-pressed="false">仕掛けを見る</button></div>`;
 const place = Object.fromEntries(PLACES.map(p => [p[0], p]));
-const shortSec = t => { const [w, len, se, app] = SHORT[t.slug], c = CLIP[t.slug]; return `<section class="sec" id="short"><h2>ショート動画で<wbr>使うと</h2><p class="cap"><b>${esc(c[3])}</b></p>
-<div class="vs clip"><div class="player">${video('short/' + t.slug, 540, 960, c[3], markOf(c))}</div>
-<dl class="facts"><dt>どこで使う</dt><dd><a href="/shorts/#${w}">${place[w][1]}</a></dd><dt>長さの目安</dt><dd>${esc(len)}</dd><dt>合わせる音</dt><dd>${esc(se)}</dd><dt>スマホの編集アプリで作る</dt><dd>${esc(app)}<small>ボタンの名前は、アプリや版によって違います。</small></dd></dl></div></section>
-`; };
+const lead = t => { if (!tall(t)) return `<div class="show clip">${video('real/' + t.slug, 960, 600, REAL[t.slug][0])}<p class="see"><b>${esc(REAL[t.slug][0])}</b><br>${esc(REAL[t.slug][1])}。</p></div>`; const c = CLIP[t.slug]; return `<div class="show clip v9">${video('short/' + t.slug, 540, 960, c[3], markOf(c))}</div>`; };
+const facts = t => { if (!tall(t)) return ''; const [w, len, se, app] = SHORT[t.slug]; return `<dl class="facts"><dt>この動画の場面</dt><dd>${esc(CLIP[t.slug][3])}</dd><dt>どこで使う</dt><dd><a href="/shorts/#${w}">${place[w][1]}</a></dd><dt>長さの目安</dt><dd>${esc(len)}</dd><dt>合わせる音</dt><dd>${esc(se)}</dd><dt id="app">スマホの編集アプリで作る</dt><dd>${esc(app)}<small>ボタンの名前は、アプリや版によって違います。</small></dd></dl>`; };
 for (const t of TERMS) {
   const m = by[t.pair];
   const near = [...new Set([...TERMS.filter(o => o.pair === t.slug), ...TERMS.filter(o => o.group === t.group)])].filter(o => o !== t && o !== m).slice(0, 5);
   page(`/${t.slug}/`, {
-    title: `${t.ja}とは？動く図でわかる意味と使い方｜${cfg.name}`,
-    desc: `${t.ja}（${t.en}）は「${t.look}」動きです。動く図と実例の動画、${m.ja}との違い、使いどころ、頼み方と作り方を載せています。`,
+    title: `${t.ja}とは？動画でわかる意味と使い方｜${cfg.name}`,
+    desc: `${t.ja}（${t.en}）は「${t.look}」動きです。動画の見本、${tall(t) ? '長さの目安、合わせる音、' : ''}${m.ja}との違い、使いどころ、頼み方と作り方を載せています。`,
     ads: true, cls: 'term',
     head: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'DefinedTerm', name: t.ja, alternateName: [t.en, ...t.aka.split('、').filter(Boolean)], description: t.mean, url: `${cfg.origin}/${t.slug}/`, inDefinedTermSet: `${cfg.origin}/` }).replace(/</g, '\\u003c')}</script>\n`,
-    body: `<article class="hero">
+    body: `<article class="hero${tall(t) ? ' tall' : ''}">
 <div class="hd"><p class="crumb"><a href="/">すべての動き</a><i aria-hidden="true">›</i><a href="/kind/${KINDS[t.group][0]}/">${t.group}</a></p>
 <h1>${esc(t.ja)}</h1><p class="en">${esc(t.en)}${t.aka ? `<span>別名：${esc(t.aka)}</span>` : ''}<span>よく見る場所：${PLACE[t.place]}</span></p>
 <p class="look">${esc(t.look)}</p></div>
-<div class="player" id="hero"><div class="st" data-k="${t.slug}">${svg(t.slug)}</div>${ctl(true)}</div>
-<div class="bd"><p>${esc(t.mean)}</p><nav class="jump" aria-label="このページの中"><a href="#${SHORT[t.slug] ? 'short">動画で使うと' : 'real">実例で見る'}</a><a href="#diff">似た動きとの違い</a><a href="#ask">頼み方</a><a href="#make">作り方</a></nav></div>
-</article>
-${SHORT[t.slug] ? shortSec(t) : ''}<section class="sec" id="real"><h2>${SHORT[t.slug] ? '横長の動画や<wbr>サイトで見ると' : '実例で見る'}</h2><p class="cap"><b>${esc(REAL[t.slug][0])}</b></p>
+${lead(t)}
+<div class="bd"><p>${esc(t.mean)}</p><nav class="jump" aria-label="このページの中">${tall(t) ? '<a href="#app">スマホで作る</a>' : ''}<a href="#fig">動きだけを見る</a><a href="#diff">似た動きとの違い</a><a href="#ask">頼み方</a><a href="#make">${tall(t) ? 'パソコンで作る' : '作り方'}</a></nav></div>
+${facts(t)}</article>
+<section class="sec" id="fig"><h2>動きだけを<wbr>見ると</h2><p>動く物だけを赤くした図です。</p>
+<div class="player" id="solo"><div class="st" data-k="${t.slug}">${svg(t.slug)}</div>${ctl(true)}</div></section>
+${tall(t) ? `<section class="sec" id="real"><h2>ほかの場面で<wbr>見ると</h2><p class="cap"><b>${esc(REAL[t.slug][0])}</b></p>
 <div class="player clip" id="clip">${video('real/' + t.slug, 960, 600, REAL[t.slug][0])}</div>
 <p class="see">${esc(REAL[t.slug][1])}。</p></section>
-<section class="sec" id="diff"><h2>${esc(m.ja)}との違い</h2><p>${esc(t.diff)}</p>
+` : ''}<section class="sec" id="diff"><h2>${esc(m.ja)}との違い</h2><p>${esc(t.diff)}</p>
 <div class="player" id="pair"><div class="two">${[t, m].map(o => `<figure><div class="st" data-k="${o.slug}">${svg(o.slug)}</div><figcaption>${o === t ? `<b>${esc(o.ja)}</b>` : `<a href="/${o.slug}/">${esc(o.ja)}</a>`}<span>${esc(o.look)}</span></figcaption></figure>`).join('')}</div>${ctl(false)}</div></section>
 <section class="sec"><h2>使いどころ</h2><p>${esc(t.use)}</p></section>
 ${ad}
 <section class="sec" id="ask"><h2>頼み方</h2><p>動画を作る人やエンジニア、AI に頼むときの例文です。</p><blockquote>${esc(t.ask)}</blockquote><button class="b" type="button" id="copy">例文をコピー</button></section>
-<section class="sec" id="make"><h2>${SHORT[t.slug] ? 'ほかのソフトでの<wbr>作り方' : '作り方'}</h2><dl>${t.ae ? `<dt>After Effects</dt><dd>${code(t.ae)}</dd>` : ''}<dt>Web（CSS など）</dt><dd>${code(t.web)}</dd></dl></section>
-<section class="sec wide"><h2>近い動き</h2><div class="wall">${near.map(tile).join('')}</div></section>
+<section class="sec" id="make"><h2>${tall(t) ? 'パソコンで<wbr>作る' : '作り方'}</h2><dl>${t.ae ? `<dt>After Effects</dt><dd>${code(t.ae)}</dd>` : ''}<dt>Web（CSS など）</dt><dd>${code(t.web)}</dd></dl></section>
+<section class="sec wide"><h2>近い動き</h2><div class="wall">${tiles(near)}</div></section>
 <p class="src">名前を確かめたページ：${[...t.src].map(c => `<a href="${SRC[c][1]}" rel="noopener">${esc(SRC[c][0])}</a>`).join('、')}</p>`,
   });
 }
 
 page('/about/', { title: `このサイトについて｜${cfg.name}`, desc: `${cfg.name}の見方、名前の確かめ方、運営者とお問い合わせ先です。`, cls: 'doc', body: `<h1>このサイトについて</h1>
-<p>「この動きの名前は？」と思ったときに、動く図で引ける図鑑です。動画・アニメーション・サイトでよく見る動きを ${TERMS.length} 語集めました。</p>
+<p>「この動きの名前は？」と思ったときに、動画の見本で引ける図鑑です。動画・アニメーション・サイトでよく見る動きを ${TERMS.length} 語集めました。</p>
 <p>サイトの名前は、「なんていう」と「うごき」を重ねました。</p>
+<h2>動画の見本</h2>
+<p>一覧と、それぞれの動きのページに、その動きを使った短い動画を載せています。動画の編集で使う動きは縦長、サイトやアプリだけで見る動きは横長です。写真は、運営者が旅先で撮りました。電車と海辺の町は、3D で作った架空の場所です。宿・アプリ・サイト・投稿者の名前も架空です。</p>
 <h2>図の見方</h2>
-<p>赤い物が、動く物です。止まっている図では、少し前の位置を薄い赤で残しています。場面の切り替えの図では、A が前の場面、B が次の場面です。カメラの図は、同じ街と同じ人を、カメラの場所とレンズだけを変えて写しています。</p>
-<p>1語のページでは、つまみで好きな所に止めたり、ゆっくり送ったりできます。「仕掛けを見る」を押すと、ふだんは見えない枠や道筋が青い線で出ます。</p>
-<h2>実例の動画</h2>
-<p>1語のページには、その動きが実際の動画・サイト・アプリで使われる場面を、短い動画で載せています。動画でよく使う動きには、縦のショートの例もあります。写真は、運営者が旅先で撮りました。電車と海辺の町は、3D で作った架空の場所です。宿・アプリ・サイトの名前も架空です。</p>
+<p>「動きだけを見ると」の図では、赤い物が、動く物です。場面の切り替えの図では、A が前の場面、B が次の場面です。カメラの図は、同じ街と同じ人を、カメラの位置・向き・レンズの使い方だけを変えて写しています。</p>
+<p>つまみで好きな所に止めたり、ゆっくり送ったりできます。「仕掛けを見る」を押すと、ふだんは見えない枠や道筋が青い線で出ます。</p>
 <h2>名前の確かめ方</h2>
 <p>名前は、アニメーションや動画編集の用語集と、ソフトの公式の説明で確かめました。元にしたページは、語ごとに下に載せています。英語の呼び名をカタカナにした語は、人や現場によって呼び方が違うことがあります。</p>
 <p>元にしたページ：${Object.values(SRC).map(([n, u]) => `<a href="${u}" rel="noopener">${esc(n)}</a>`).join('、')}</p>

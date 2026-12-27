@@ -1,20 +1,19 @@
-import { LOOPS, dur, frame, still, clamp } from './motions.js';
+import { LOOPS, dur, frame, clamp } from './motions.js';
 const $ = s => document.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(hover: none)').matches;
 const ICON = { play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg>', stop: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg>' };
 const paint = (box, html) => { const s = box.querySelector('svg'); s.innerHTML = html(s.dataset.id); };
 const ticks = new Set();
 
-/* 一覧：止まっている図は残像。パソコンは乗せた 1 つ、スマホは画面のまん中に来た段だけを動かす */
+/* 一覧：ふだんは動画の 1 コマ。パソコンは乗せた 1 つ、スマホは画面のまん中に来た段だけ、動画を重ねて流す。通りすぎただけの物は読み込まない */
 const wall = { on: !calm, live: new Map() };
-const start = e => { if (!wall.live.has(e)) { wall.live.set(e, 0); e.classList.add('on'); } };
-const stop = e => { if (wall.live.delete(e)) { e.classList.remove('on'); paint(e, id => still(e.dataset.k, id)); } };
-const mid = new IntersectionObserver(es => es.forEach(({ target: e, isIntersecting }) => isIntersecting && wall.on ? start(e) : stop(e)), { rootMargin: '-34% 0px -34% 0px', threshold: .55 });
+const start = e => { if (wall.live.has(e)) return; wall.live.set(e, setTimeout(() => { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.onplaying = () => e.classList.add('on'); v.src = $$('img', e)[0].src.replace('.webp', '.mp4'); $$('.st', e)[0].append(v); v.play().catch(() => {}); }, touch ? 250 : 80)); };
+const stop = e => { if (!wall.live.has(e)) return; clearTimeout(wall.live.get(e)); wall.live.delete(e); e.classList.remove('on'); const v = $$('video', e)[0]; if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } };
+const mid = new IntersectionObserver(es => es.forEach(({ target: e, isIntersecting }) => isIntersecting && wall.on ? start(e) : stop(e)), { rootMargin: '-34% 0px -34% 0px', threshold: .3 });
 for (const e of $$('.tile')) {
   if (touch) { if (!calm) mid.observe(e); continue; }
   e.onpointerenter = () => start(e); e.onpointerleave = () => stop(e); e.onfocus = () => e.matches(':focus-visible') && start(e); e.onblur = () => stop(e);
 }
-ticks.add(dt => { for (const [e, t0] of wall.live) { const k = e.dataset.k, d = dur(k), t = t0 + dt; wall.live.set(e, t > d + (LOOPS.has(k) ? 0 : .7) ? 0 : t); paint(e, id => frame(k, t / d, false, id)); } });
 const hold = $('#hold');
 if (hold && touch && !calm) { const draw = () => { hold.innerHTML = wall.on ? ICON.stop : ICON.play; hold.setAttribute('aria-label', wall.on ? '一覧の動きを止める' : '一覧を動かす'); }; hold.hidden = false; draw(); hold.onclick = () => { wall.on = !wall.on; draw(); $$('.tile').forEach(e => { mid.unobserve(e); stop(e); if (wall.on) mid.observe(e); }); }; }
 
@@ -42,9 +41,9 @@ if ($('#words')) {
 // ほかのページの窓：名前がぴったりなら、その語へ直接
 const find = $('.find'); if (find) find.onsubmit = e => { const v = find.q.value.trim(), o = $$('#names option').find(o => o.value === v); if (o) { e.preventDefault(); location.href = $('.brand').getAttribute('href') + o.dataset.k + '/'; } };
 
-/* 1 語のページ：見本を、つまみ 1 本で送る */
-function player(root, auto) {
-  const box = $$('.st', root), K = box.map(b => b.dataset.k), D = Math.max(...K.map(dur)), loop = K.every(k => LOOPS.has(k)), v = { p: 0, on: auto && !calm, x: false, s: 1, wait: 0, seen: false, used: auto };
+/* 1 語のページの図：つまみ 1 本で送る。見えたら動かす */
+function player(root) {
+  const box = $$('.st', root), K = box.map(b => b.dataset.k), D = Math.max(...K.map(dur)), loop = K.every(k => LOOPS.has(k)), v = { p: 0, on: false, x: false, s: 1, wait: 0, seen: false, used: false };
   const r = $$('.scrub', root)[0], play = $$('.play', root)[0], aid = $$('.aid', root)[0], speed = $$('.speed .b', root);
   const draw = () => { box.forEach((b, i) => paint(b, id => frame(K[i], v.p, v.x, id))); r.value = Math.round(v.p * 1000); r.style.setProperty('--v', v.p * 100 + '%'); };
   const btn = () => { play.innerHTML = v.on ? ICON.stop + '止める' : ICON.play + '動かす'; aid.setAttribute('aria-pressed', v.x); speed.forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === v.s)); };
@@ -56,7 +55,7 @@ function player(root, auto) {
   new IntersectionObserver(([e]) => { v.seen = e.isIntersecting; if (v.seen && !v.used) { v.used = true; v.on = !calm; btn(); } }, { threshold: .5 }).observe(box[0]);
   ticks.add(dt => { if (!v.on || !v.seen) return; if (v.p >= 1) { if (loop || (v.wait += dt) > .9) { v.wait = 0; v.p = 0; } else return; } v.p = clamp(v.p + dt * v.s / D); draw(); });
 }
-if ($('#hero')) player($('#hero'), true); if ($('#pair')) player($('#pair'), false);
+if ($('#solo')) { player($('#solo')); player($('#pair')); }
 /* 見本の動画：見えたら流す。押すと止まる。動きが起きる所と、種明かしの行は、流れに合わせて光らせる */
 for (const clip of $$('.clip')) {
   const v = clip.querySelector('video'), r = $$('.scrub', clip)[0], play = $$('.play', clip)[0], sp = $$('.speed .b', clip), marks = $$('[data-a]', clip); let want = !calm, seen = false;
@@ -72,10 +71,6 @@ for (const clip of $$('.clip')) {
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { threshold: .4 }).observe(v);
   ticks.add(() => { if (!v.paused && v.duration) show(v.currentTime); });
 }
-/* 使う所ごとの一覧：パソコンは乗せた 1 つ、スマホは画面のまん中に来た段だけを流す */
-const vt = e => e.querySelector('video'), vplay = e => { vt(e).play().catch(() => {}); }, vstop = e => { const v = vt(e); if (!v.paused || v.currentTime) { v.pause(); v.currentTime = 0; } };
-const vmid = new IntersectionObserver(es => es.forEach(({ target: e, isIntersecting: i }) => i ? vplay(e) : vstop(e)), { rootMargin: '-34% 0px -34% 0px', threshold: .3 });
-for (const e of $$('.vt')) { if (touch) { if (!calm) vmid.observe(e); continue; } e.onpointerenter = e.onfocus = () => vplay(e); e.onpointerleave = e.onblur = () => vstop(e); }
 const copy = $('#copy'); if (copy) copy.onclick = async () => { let m = 'コピーしました'; try { await navigator.clipboard.writeText($('#ask blockquote').textContent); } catch { m = 'コピーできませんでした'; } copy.textContent = m; setTimeout(() => { copy.textContent = '例文をコピー'; }, 1600); };
 
 let last = performance.now();
