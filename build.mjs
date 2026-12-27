@@ -22,7 +22,7 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&
 const code = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 let uid = 0;
 const svg = (k, f = still) => { const id = 'i' + (++uid); return `<svg viewBox="0 0 320 200" data-id="${id}" aria-hidden="true">${f(k, id).replace(/\n/g, '')}</svg>`; };
-const ver = [...['motions.js', 'app.js', 'style.css'].map(f => fs.readFileSync(new URL(f, import.meta.url), 'utf8')).join('') + TERMS.map(t => fs.statSync(new URL(`real/${t.slug}.mp4`, import.meta.url)).size) + Object.keys(CLIP).map(k => fs.statSync(new URL(`short/${k}.mp4`, import.meta.url)).size)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+const ver = [...['motions.js', 'app.js', 'style.css'].map(f => fs.readFileSync(new URL(f, import.meta.url), 'utf8')).join('') + Object.keys(REAL).map(k => fs.statSync(new URL(`real/${k}.mp4`, import.meta.url)).size) + Object.keys(CLIP).map(k => fs.statSync(new URL(`short/${k}.mp4`, import.meta.url)).size)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
 
 // 種類ごとのページ。「トランジション 種類」「カメラワーク 種類」のように探す人の入口
 const KINDS = {
@@ -156,7 +156,7 @@ ${lead(t)}
 ${facts(t)}</article>
 <section class="sec" id="fig"><h2>動きだけを<wbr>見ると</h2><p>動く物だけを赤くした図です。</p>
 <div class="player" id="solo"><div class="st" data-k="${t.slug}">${svg(t.slug)}</div>${ctl(true)}</div></section>
-${tall(t) ? `<section class="sec" id="real"><h2>ほかの場面で<wbr>見ると</h2><p class="cap"><b>${esc(REAL[t.slug][0])}</b></p>
+${tall(t) && REAL[t.slug] ? `<section class="sec" id="real"><h2>ほかの場面で<wbr>見ると</h2><p class="cap"><b>${esc(REAL[t.slug][0])}</b></p>
 <div class="player clip" id="clip">${video('real/' + t.slug, 960, 600, REAL[t.slug][0])}</div>
 <p class="see">${esc(REAL[t.slug][1])}。</p></section>
 ` : ''}<section class="sec" id="diff"><h2>${esc(m.ja)}との違い</h2><p>${esc(t.diff)}</p>
