@@ -1,0 +1,79 @@
+# なんていうごき - 動きの名前がわかる図鑑
+
+<p align="center">
+  <img src="docs/logo.svg" alt="なんていうごきのマーク。赤い丸が左から右へ動き、通った所に薄い丸が残っている" width="96">
+</p>
+
+<!-- tech-stack:start -->
+<p align="center">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
+  <img src="https://img.shields.io/badge/SVG-FFB13B?style=for-the-badge&logo=svg&logoColor=black" alt="SVG">
+  <img src="https://img.shields.io/badge/Node.js-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/GitHub_Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white" alt="GitHub Pages">
+</p>
+<!-- tech-stack:end -->
+
+「この動きの名前は？」と思ったときに引く図鑑。動画・アニメーション・サイトやアプリで見る動き 89 語を、動く図と、実際に使われる場面の動画で調べられる。
+
+**開く**: https://name-that-motion.riumu.net
+
+<p align="center">
+  <img src="docs/images/top.webp" alt="入口の画面。「この動きの名前は？」の見出しと探す窓の下に、フェードインやスライドインなどの動く図が並ぶ" width="820">
+</p>
+
+| 1 つの動きを見る | 実例で見る | 見た目の言葉で探す |
+|:---:|:---:|:---:|
+| <img src="docs/images/term.webp" alt="トリムパスの頁。赤い線が描かれる図の下に、止める・速さ・仕掛けを見るのボタンがある" width="250"> | <img src="docs/images/real.webp" alt="ドリーズームの実例の動画。警報灯の後ろの海と山が大きくせまっている" width="250"> | <img src="docs/images/search.webp" alt="「ふわっと出る」で探した画面。近い動きが並ぶ" width="250"> |
+
+## できること
+
+- **名前が分からなくても探せる**: 「線が描かれる」「ぶるぶる」のような見た目の言葉、別の呼び名、英語のどれでも引ける
+- **動く図**: 動く物だけを赤くした図を、止める・つまみで送る・ゆっくりにする。「仕掛けを見る」で、ふだんは見えない枠や道筋が出る
+- **実例の動画**: 旅の動画、宿のサイト、アプリの画面など、その動きが使われる場面を 2〜6 秒で見せる
+- **似た動きとの違い**: ズームとドリー、フェードインとブラーインのような紛らわしい 2 つを、同じつまみで並べて動かす
+- **頼み方と作り方**: 動画を作る人・エンジニア・AI に頼むときの例文と、After Effects・CSS での作り方
+- **一覧**: 種類ごとの頁 9 つと、別の呼び名からも引ける五十音さくいん
+
+## 技術
+
+| | |
+|---|---|
+| 画面 | HTML・CSS・JavaScript（部品のライブラリは使っていない） |
+| 動く図 | 進み具合（0〜1）を渡すと、その瞬間の SVG を返す関数。カメラの動きは、街と人を立体で計算して描く |
+| 実例の動画 | 場面をコードで 1 コマずつ描き、mp4 に書き出した（960×600） |
+| 組み立て | Node.js のスクリプト 1 本。リンク切れと題名の重なりも点検する |
+| 公開 | GitHub Actions・GitHub Pages |
+
+## 手元で動かす
+
+Node.js v22 が要る。入れるパッケージは無い。
+
+```bash
+node build.mjs                 # → dist/
+npx serve dist                 # 表示された住所を開く
+```
+
+## 構成
+
+```
+name-that-motion-web/
+├── terms.js          # 89 語の解説（意味・違い・使いどころ・頼み方・作り方）
+├── motions.js        # 89 語の動く図
+├── real/  real.json  # 実例の動画と、場面・見どころの文
+├── app.js  style.css # 画面の動きと見た目
+├── build.mjs         # 頁の組み立てと点検
+└── site.config.json  # サイトの名前と住所
+```
+
+## データの出典
+
+- 動きの名前は、[animations.dev](https://animations.dev/vocabulary)・[Material Design](https://material.io/design/motion/the-motion-system.html)・[School of Motion](https://schoolofmotion.com/blog/motion-design-dictionary) などの用語集と、ソフトの公式の説明で確かめた。元にした頁は、サイトの各語の下に載せている
+- 実例の写真は torifo の撮影。海辺の街は [three.js](https://threejs.org/)（MIT）と [Poly Haven](https://polyhaven.com/license) の素材（CC0）で作った架空の場所
+- 文字は [Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New) ほか（SIL Open Font License）
+
+## ライセンス
+
+© 2026 torifo. All rights reserved.
+
+解説・図・写真・動画・コードの、無断での利用・改変・再配布はできません。

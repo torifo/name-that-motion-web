@@ -1,0 +1,1 @@
+{ "name": "name-that-motion-web", "private": true, "type": "module", "scripts": { "build": "node build.mjs" } }
