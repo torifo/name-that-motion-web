@@ -12,7 +12,9 @@ const at = process.argv.indexOf('--slot'), slot = at > 0 ? process.argv[at + 1] 
 const OUT = new URL('dist/', import.meta.url), by = Object.fromEntries(TERMS.map(t => [t.slug, t]));
 const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 fs.rmSync(OUT, { recursive: true, force: true });
-const put = (p, s) => { const u = new URL(p, OUT); fs.mkdirSync(new URL('.', u), { recursive: true }); fs.writeFileSync(u, s); };
+// 独自ドメインなら空、リポジトリ名の住所なら /name-that-motion-web。workflow が渡す
+const BASE = process.env.BASE || '', based = s => BASE ? s.replace(/ (href|src|poster|action)="\//g, ` $1="${BASE}/`) : s;
+const put = (p, s) => { if (p.endsWith('.html')) s = based(s); const u = new URL(p, OUT); fs.mkdirSync(new URL('.', u), { recursive: true }); fs.writeFileSync(u, s); };
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const code = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 let uid = 0;
@@ -175,7 +177,7 @@ fs.cpSync(new URL('real/', import.meta.url), new URL('real/', OUT), { recursive:
 
 /* 点検：語の抜け、題名の重なり、中のリンク切れ */
 const files = fs.readdirSync(OUT, { recursive: true }).filter(f => f.endsWith('.html')), titles = new Set(), bad = [];
-for (const f of files) { const s = fs.readFileSync(new URL(f, OUT), 'utf8'), ti = s.match(/<title>(.*?)<\/title>/)[1]; if (titles.has(ti)) bad.push(['題名の重なり', ti]); titles.add(ti);
+for (const f of files) { const s = fs.readFileSync(new URL(f, OUT), 'utf8').replaceAll(`="${BASE}/`, '="/'), ti = s.match(/<title>(.*?)<\/title>/)[1]; if (titles.has(ti)) bad.push(['題名の重なり', ti]); titles.add(ti);
   for (const [, u] of s.matchAll(/(?:href|src|poster)="(\/[^"#?]*)/g)) if (!fs.existsSync(new URL(u.slice(1) + (u.endsWith('/') ? 'index.html' : ''), OUT))) bad.push([f, u]);
   if (s.includes('adsbygoogle.js') !== Boolean((auto || slot && slot !== 'sample') && by[f.split('/')[0]])) bad.push([f, '広告のスクリプトの場所']);
   if (/undefined|NaN/.test(s)) bad.push([f, 'undefined']);

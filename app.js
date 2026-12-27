@@ -40,7 +40,7 @@ if ($('#words')) {
   const from = new URLSearchParams(location.search); st.q = q.value = from.get('q') || ''; if (['動', '画'].includes(from.get('p'))) st.p = from.get('p'); if (st.q || st.p) draw(); if (location.hash === '#q') q.focus();
 }
 // ほかのページの窓：名前がぴったりなら、その語へ直接
-const find = $('.find'); if (find) find.onsubmit = e => { const v = find.q.value.trim(), o = $$('#names option').find(o => o.value === v); if (o) { e.preventDefault(); location.href = `/${o.dataset.k}/`; } };
+const find = $('.find'); if (find) find.onsubmit = e => { const v = find.q.value.trim(), o = $$('#names option').find(o => o.value === v); if (o) { e.preventDefault(); location.href = $('.brand').getAttribute('href') + o.dataset.k + '/'; } };
 
 /* 1 語のページ：見本を、つまみ 1 本で送る */
 function player(root, auto) {
