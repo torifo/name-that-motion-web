@@ -13,7 +13,8 @@ const OUT = new URL('dist/', import.meta.url), by = Object.fromEntries(TERMS.map
 const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 fs.rmSync(OUT, { recursive: true, force: true });
 // 独自ドメインなら空、リポジトリ名の住所なら /name-that-motion-web。workflow が渡す
-const BASE = process.env.BASE || '', based = s => BASE ? s.replace(/ (href|src|poster|action)="\//g, ` $1="${BASE}/`) : s;
+const BASE = process.env.BASE || ''; if (BASE) cfg.origin = process.env.BASE_URL.replace(/\/$/, '');
+const based = s => BASE ? s.replace(/ (href|src|poster|action)="\//g, ` $1="${BASE}/`) : s;
 const put = (p, s) => { if (p.endsWith('.html')) s = based(s); const u = new URL(p, OUT); fs.mkdirSync(new URL('.', u), { recursive: true }); fs.writeFileSync(u, s); };
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const code = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');

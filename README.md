@@ -16,7 +16,7 @@
 
 「この動きの名前は？」と思ったときに引く図鑑。動画・アニメーション・サイトやアプリで見る動き 89 語を、動く図と、実際に使われる場面の動画で調べられる。
 
-**開く**: https://name-that-motion.riumu.net
+**開く**: https://torifo.github.io/name-that-motion-web/
 
 <p align="center">
   <img src="docs/images/top.webp" alt="入口の画面。「この動きの名前は？」の見出しと探す窓の下に、フェードインやスライドインなどの動く図が並ぶ" width="820">

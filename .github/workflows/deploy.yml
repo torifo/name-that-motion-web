@@ -30,6 +30,7 @@ jobs:
       - run: node build.mjs
         env:
           BASE: ${{ steps.pages.outputs.base_path }}
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
