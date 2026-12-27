@@ -57,18 +57,25 @@ function player(root, auto) {
   ticks.add(dt => { if (!v.on || !v.seen) return; if (v.p >= 1) { if (loop || (v.wait += dt) > .9) { v.wait = 0; v.p = 0; } else return; } v.p = clamp(v.p + dt * v.s / D); draw(); });
 }
 if ($('#hero')) player($('#hero'), true); if ($('#pair')) player($('#pair'), false);
-/* 実例の動画：見えたら流す。押すと止まる */
-const clip = $('#clip'); if (clip) {
-  const v = clip.querySelector('video'), r = $$('.scrub', clip)[0], play = $$('.play', clip)[0], sp = $$('.speed .b', clip); let want = !calm, seen = false;
+/* 見本の動画：見えたら流す。押すと止まる。動きが起きる所と、種明かしの行は、流れに合わせて光らせる */
+for (const clip of $$('.clip')) {
+  const v = clip.querySelector('video'), r = $$('.scrub', clip)[0], play = $$('.play', clip)[0], sp = $$('.speed .b', clip), marks = $$('[data-a]', clip); let want = !calm, seen = false;
   const btn = () => { play.innerHTML = want ? ICON.stop + '止める' : ICON.play + '動かす'; sp.forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === v.defaultPlaybackRate)); };
   const go = () => { btn(); want && seen ? v.play().catch(() => { want = false; btn(); }) : v.pause(); };
+  const show = t => { const p = t / (v.duration || 1); r.value = Math.round(p * 1000); r.style.setProperty('--v', p * 100 + '%'); marks.forEach(m => m.classList.toggle('on', t >= m.dataset.a && t < m.dataset.b)); };
+  const seek = f => { const set = () => { v.currentTime = f(v.duration); show(v.currentTime); }; if (v.readyState) set(); else { v.preload = 'auto'; v.addEventListener('loadeddata', set, { once: true }); v.load(); } };
   v.controls = false; $$('.ctl', clip)[0].hidden = false; btn();
   play.onclick = v.onclick = () => { want = !want; go(); };
   sp.forEach(b => { b.onclick = () => { v.defaultPlaybackRate = v.playbackRate = +b.dataset.s; btn(); }; });
-  r.oninput = () => { r.style.setProperty('--v', r.value / 10 + '%'); want = false; go(); if (v.readyState) v.currentTime = r.value / 1000 * v.duration; else { v.preload = 'auto'; v.load(); v.onloadeddata = () => { v.onloadeddata = null; v.currentTime = r.value / 1000 * v.duration; }; } };
+  r.oninput = () => { want = false; go(); seek(d => r.value / 1000 * d); };
+  $$('.tl button', clip).forEach(b => { b.onclick = () => { seek(() => Math.max(0, b.parentNode.dataset.a - .3)); want = seen = true; go(); if (v.getBoundingClientRect().bottom < 80) v.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); }; });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { threshold: .4 }).observe(v);
-  ticks.add(() => { if (v.paused || !v.duration) return; const p = v.currentTime / v.duration; r.value = Math.round(p * 1000); r.style.setProperty('--v', p * 100 + '%'); });
+  ticks.add(() => { if (!v.paused && v.duration) show(v.currentTime); });
 }
+/* 使う所ごとの一覧：パソコンは乗せた 1 つ、スマホは画面のまん中に来た段だけを流す */
+const vt = e => e.querySelector('video'), vplay = e => { vt(e).play().catch(() => {}); }, vstop = e => { const v = vt(e); if (!v.paused || v.currentTime) { v.pause(); v.currentTime = 0; } };
+const vmid = new IntersectionObserver(es => es.forEach(({ target: e, isIntersecting: i }) => i ? vplay(e) : vstop(e)), { rootMargin: '-34% 0px -34% 0px', threshold: .3 });
+for (const e of $$('.vt')) { if (touch) { if (!calm) vmid.observe(e); continue; } e.onpointerenter = e.onfocus = () => vplay(e); e.onpointerleave = e.onblur = () => vstop(e); }
 const copy = $('#copy'); if (copy) copy.onclick = async () => { let m = 'コピーしました'; try { await navigator.clipboard.writeText($('#ask blockquote').textContent); } catch { m = 'コピーできませんでした'; } copy.textContent = m; setTimeout(() => { copy.textContent = '例文をコピー'; }, 1600); };
 
 let last = performance.now();
