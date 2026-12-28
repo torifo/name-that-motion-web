@@ -24,7 +24,7 @@
 
 | 1 つの動きを見る | 動きだけを見る | 完成した動画の種明かし |
 |:---:|:---:|:---:|
-| <img src="docs/images/term.webp" alt="ポップインの頁。電車の映像に文字が弾んで出る縦の動画が主役で、つまみの上に、動きが起きる所の印がある" width="250"> | <img src="docs/images/figure.webp" alt="トリムパスの頁の図。赤い線が描かれる図の下に、止める・速さ・仕掛けを見るのボタンがある" width="250"> | <img src="docs/images/breakdown.webp" alt="旅のショートの種明かし。海沿いの踏切の映像に題名が出ている" width="250"> |
+| <img src="docs/images/term.webp" alt="ポップインの頁。電車の映像に文字が弾んで出る縦の動画が主役で、つまみの上に、動きが起きる所の印がある" width="250"> | <img src="docs/images/figure.webp" alt="トリムパスの頁の図。赤い線が描かれる図の下に、止める・速さ・仕掛けを見るのボタンがある" width="250"> | <img src="docs/images/breakdown.webp" alt="旅のショートの種明かし。線路を走る緑の電車の映像に「出発！」の文字が出ている" width="250"> |
 
 ## できること
 
