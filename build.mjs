@@ -63,6 +63,9 @@ ${path === '/404.html' ? '<meta name="robots" content="noindex">' : `<link rel="
 <meta name="twitter:card" content="summary_large_image">
 <meta name="google-adsense-account" content="${cfg.adClient}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;display=swap">
@@ -196,7 +199,7 @@ page('/404.html', { title: `ページが見つかりません｜${cfg.name}`, de
 put('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#E23D1A"><circle cx="17" cy="32" r="16" opacity=".25"/><circle cx="27" cy="32" r="17" opacity=".5"/><circle cx="43" cy="32" r="20"/></svg>');
 put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${cfg.origin}/sitemap.xml\n`);
 put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/shorts/', '/index/', ...Object.values(KINDS).map(k => `/kind/${k[0]}/`), '/about/', '/privacy/', ...TERMS.map(t => `/${t.slug}/`)].map(u => `<url><loc>${cfg.origin}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-for (const f of ['motions.js', 'app.js', 'style.css']) fs.copyFileSync(new URL(f, import.meta.url), new URL(f, OUT));
+for (const f of ['motions.js', 'app.js', 'style.css', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) fs.copyFileSync(new URL(f, import.meta.url), new URL(f, OUT));
 fs.writeFileSync(new URL('app.js', OUT), fs.readFileSync(new URL('app.js', OUT), 'utf8').replace("'./motions.js'", `'./motions.js?${ver}'`));
 if (fs.existsSync(new URL('og.png', import.meta.url))) fs.copyFileSync(new URL('og.png', import.meta.url), new URL('og.png', OUT));
 
