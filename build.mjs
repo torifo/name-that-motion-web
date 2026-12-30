@@ -70,7 +70,7 @@ ${path === '/404.html' ? '<meta name="robots" content="noindex">' : `<link rel="
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;display=swap">
 <link rel="stylesheet" href="/style.css?${ver}">
-${ads && (auto || slot && !sample) ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adClient}" crossorigin="anonymous"></script>\n` : ''}${path === '/' ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.name, url })}</script>\n` : ''}${head}</head>
+${ads && (auto || slot && !sample) ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adClient}" crossorigin="anonymous"></script>\n` : ''}${path === '/' ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.name, alternateName: new URL(url).host, url })}</script>\n` : ''}${head}</head>
 <body${cls ? ` class="${cls}"` : ''}>
 <a class="skip" href="#main">本文へ</a>
 <header class="top"><div class="wrap"><a class="brand" href="/">${LOGO}${cfg.name}</a>${cls === 'home' ? '' : `<form class="find" action="/" role="search">${LENS}<input name="q" type="search" list="names" placeholder="名前や見た目で探す" aria-label="名前や見た目で探す" autocomplete="off"></form><a class="go" href="/#q">${LENS}探す</a>`}<a class="nav" href="/index/">五十音さくいん</a></div></header>
@@ -94,8 +94,8 @@ const pause = '<button class="b hold" type="button" id="hold" hidden></button>';
 /* 入口：探す窓と一覧。大きな見出しや映像は置かず、最初の画面に一覧の頭を入れる */
 page('/', {
   cls: 'home',
-  title: `${cfg.name}｜動画・アニメーション・サイトの動きの名前がわかる図鑑 ${TERMS.length} 語`,
-  desc: `「この動きの名前は？」を動画の見本で引ける図鑑です。トランジション、カメラワーク、イージング、サイトの動きなど ${TERMS.length} 語を、似た動きとの違い・頼み方・作り方つきで解説します。`,
+  title: `動画・アニメーションの動きの名前図鑑 ${TERMS.length} 語｜${cfg.name}`,
+  desc: `トランジションやカメラワークなど、動画やアニメーションの動きの種類と名前を、動く見本で調べられる図鑑です。「ぶるぶる」「ふわっと出る」のような見た目の言葉からも探せます。似た動きとの違いや作り方も分かります。`,
   body: `<section class="ask"><h1>この動きの名前は？</h1><p>動画やアプリで見た「あの動き」の名前を、動画の見本から探せます。</p>
 <div class="q">${LENS}<input id="q" type="search" placeholder="名前や見た目で探す" aria-label="名前や見た目で探す" autocomplete="off"></div>
 <div class="ex" role="group" aria-label="探し方の例">${['ふわっと出る', '線が描かれる', '画面が切り替わる', '奥行き', 'ぶるぶる'].map(s => `<button type="button">${s}</button>`).join('')}</div></section>
