@@ -67,7 +67,7 @@ ${path === '/404.html' ? '<meta name="robots" content="noindex">' : `<link rel="
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;display=swap">
 <link rel="stylesheet" href="/style.css?${ver}">
-${ads && (auto || slot && !sample) ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adClient}" crossorigin="anonymous"></script>\n` : ''}${head}</head>
+${ads && (auto || slot && !sample) ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adClient}" crossorigin="anonymous"></script>\n` : ''}${path === '/' ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.name, url })}</script>\n` : ''}${head}</head>
 <body${cls ? ` class="${cls}"` : ''}>
 <a class="skip" href="#main">本文へ</a>
 <header class="top"><div class="wrap"><a class="brand" href="/">${LOGO}${cfg.name}</a>${cls === 'home' ? '' : `<form class="find" action="/" role="search">${LENS}<input name="q" type="search" list="names" placeholder="名前や見た目で探す" aria-label="名前や見た目で探す" autocomplete="off"></form><a class="go" href="/#q">${LENS}探す</a>`}<a class="nav" href="/index/">五十音さくいん</a></div></header>
